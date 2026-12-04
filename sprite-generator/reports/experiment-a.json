@@ -1,0 +1,30 @@
+{
+  "verdicts": {
+    "case-01": false,
+    "case-02": true,
+    "case-03": true,
+    "case-04": false,
+    "case-05": true,
+    "case-06": false,
+    "case-07": false,
+    "case-08": true,
+    "case-09": false,
+    "case-10": false,
+    "case-11": false
+  },
+  "metrics": {
+    "model": {
+      "name": "deepseek-r1:1.5b",
+      "capabilities": [
+        "tools",
+        "thinking",
+        "completion"
+      ],
+      "digest": "e0979632db5a88d1a53884cb2a941772d10ff5d055aabaa6801c4e36f3a6c2d7"
+    },
+    "seconds": 8.784,
+    "input_tokens": 907,
+    "output_tokens": 956
+  },
+  "method": "blind descriptors with Pillow/NumPy; no visual input"
+}

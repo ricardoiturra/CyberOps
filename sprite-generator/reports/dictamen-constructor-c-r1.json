@@ -1,0 +1,32 @@
+{
+  "source": "Codex independent context",
+  "verdict": "pass",
+  "scores": {
+    "anatomy": 86,
+    "aesthetic": 78
+  },
+  "findings": [
+    {
+      "id": "C1-01",
+      "rule": "constructor.required.destroy",
+      "action": "destroy",
+      "frame": 7,
+      "direction": "N",
+      "evidence": "El último fotograma conserva abdomen, antenas y apoyos a ambos lados. Registra 1940 píxeles opacos frente a 1970 de idle f0 (98,5 %). El descenso del chasis puede leerse como un agachamiento. El contrato carece de una pose terminal específica.",
+      "severity": "observation",
+      "confidence": 0.96,
+      "recommendation": "Acentuar el colapso de las patas o dejar una avería visible en el fotograma terminal."
+    },
+    {
+      "id": "C1-02",
+      "rule": "constructor.visually_distinct",
+      "action": "build_start",
+      "frame": 7,
+      "direction": null,
+      "evidence": "build_start f7 y build f0 difieren en hash en las ocho vistas y ambos presentan la herramienta desplegada. build f0, build_end f0 e interrupt f0 coinciden en las ocho vistas. build_end f7 coincide con idle f7.",
+      "severity": "observation",
+      "confidence": 0.99,
+      "recommendation": "Conservar una extensión equivalente de la herramienta si se observa un salto a velocidad de juego."
+    }
+  ]
+}

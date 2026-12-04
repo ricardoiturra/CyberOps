@@ -1,0 +1,123 @@
+{
+  "version": 2,
+  "classes": {
+    "constructor": {
+      "required": [
+        "idle",
+        "move",
+        "build_start",
+        "build",
+        "build_end",
+        "interrupt",
+        "hit",
+        "destroy"
+      ],
+      "optional": [],
+      "incompatible": [
+        "fire"
+      ],
+      "visually_distinct": [
+        "build_start",
+        "build",
+        "build_end",
+        "interrupt"
+      ]
+    },
+    "shooter": {
+      "required": [
+        "idle",
+        "move",
+        "aim",
+        "windup",
+        "fire",
+        "recoil",
+        "reload",
+        "hit",
+        "destroy"
+      ],
+      "optional": [
+        "interrupt"
+      ],
+      "incompatible": [
+        "build"
+      ]
+    },
+    "repairer": {
+      "required": [
+        "idle",
+        "move",
+        "approach",
+        "repair_start",
+        "repair",
+        "repair_end",
+        "interrupt"
+      ],
+      "optional": [
+        "hit",
+        "destroy"
+      ],
+      "incompatible": [
+        "fire"
+      ]
+    },
+    "building": {
+      "required": [
+        "build_start",
+        "build",
+        "operational",
+        "damage",
+        "destroy",
+        "scrap"
+      ],
+      "optional": [],
+      "incompatible": [
+        "move"
+      ]
+    },
+    "effect": {
+      "required": [
+        "spawn",
+        "move",
+        "impact",
+        "dissipate",
+        "vanish"
+      ],
+      "optional": [
+        "bounce"
+      ],
+      "incompatible": [
+        "reload"
+      ]
+    }
+  },
+  "actions": {
+    "idle": {
+      "frames": 8,
+      "ms": 115,
+      "loop": true,
+      "min_iou": 0.66,
+      "max_shift": 5
+    },
+    "move": {
+      "frames": 8,
+      "ms": 80,
+      "loop": true,
+      "min_iou": 0.42,
+      "max_shift": 9
+    },
+    "build": {
+      "frames": 8,
+      "ms": 100,
+      "loop": true,
+      "min_iou": 0.4,
+      "max_shift": 11
+    },
+    "default": {
+      "frames": 8,
+      "ms": 90,
+      "loop": false,
+      "min_iou": 0.2,
+      "max_shift": 20
+    }
+  }
+}

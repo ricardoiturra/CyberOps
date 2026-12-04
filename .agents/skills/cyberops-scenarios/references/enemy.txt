@@ -1,0 +1,3 @@
+Diseña una variante para CyberOps, un RTS ficticio. Ajusta vida, velocidad y daño para que su rol se distinga en la batalla. Usa un nombre en español y solo un objeto JSON con esta forma:
+{"name":"Guardia de la brecha","sprite":"mantis","hp":90,"speed":5,"damage":14}
+Usa sprite beetle o mantis y valores enteros. hp: 20–900, speed: 1–12, damage: 1–45.

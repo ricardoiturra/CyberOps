@@ -1,0 +1,60 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sala QA · Sprite Pipeline</title><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;font-family:"IBM Plex Mono",Consolas,monospace;background:#100b0d;color:#f7ded0;--amber:#ff9b50;--red:#e86643;--line:#804333;--green:#bded89;scrollbar-color:#a75838 #160e11}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:repeating-linear-gradient(135deg,#592d2c20 0 1px,transparent 1px 25px),#100b0d}
+main{margin:auto;padding:clamp(8px,2vw,22px);max-width:1150px}
+header,section,.toolbar{background:#1b1115;border:1px solid var(--line);border-left:3px solid var(--red)}
+header{padding:9px 13px;border-top:3px solid var(--amber);background:linear-gradient(110deg,#38191a,#1b1115 68%)}
+header p,h1,h2{margin:0;text-transform:uppercase}
+header p{color:var(--red);font-size:10px;letter-spacing:.16em}
+h1{color:var(--amber);font-size:clamp(20px,4vw,34px)}
+h2{font-size:12px;color:var(--amber);letter-spacing:.08em;margin-bottom:8px}
+.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap;padding:7px;margin:6px 0}
+label{display:inline-grid;gap:3px;font-size:11px;color:#e8ae8e;max-width:100%}
+button,select,input,textarea{font:inherit;color:inherit;background:#30191c;border:1px solid var(--line);border-radius:0;padding:6px;max-width:100%}
+button,select{min-height:32px} button{cursor:pointer} button:hover{border-color:var(--amber)}
+button:disabled{opacity:.5;cursor:default}button[aria-pressed="true"],output{color:var(--green)}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+input{accent-color:var(--amber)} output{align-self:center;font-size:11px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(220px,1fr);gap:8px;margin-top:8px}
+#panels{display:flex;gap:6px;justify-content:center;align-items:center;min-width:0;padding:12px;border:1px solid var(--line);border-top:3px solid var(--red);
+background:repeating-linear-gradient(0deg,#753a391e 0 1px,transparent 1px 5px),#130d13}
+canvas{display:block;min-width:0;width:min(100%,320px);image-rendering:pixelated;aspect-ratio:1;border:1px solid #bf6742}
+#panels:has(#right:not([hidden])) canvas{width:min(49%,256px)}
+section{padding:9px;margin:0 0 7px;font-size:12px}section p{margin:5px 0}
+#review-state{color:var(--green);overflow-wrap:anywhere}
+#review label,textarea{width:100%}
+#evidence{border:0;padding:0}#evidence:empty{display:none}
+a,#status{color:var(--amber)}
+summary{cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+@media(max-width:620px){.workspace{grid-template-columns:1fr}}
+</style>
+<main>
+<header><p>CyberOps · Control de sprites</p><h1>Sala de QA</h1></header>
+<div class="toolbar">
+<label>Candidato <select id="candidate"></select></label>
+<label>Comparar con <select id="comparison"><option value="">Sin comparación</option></select></label>
+<label>Acción <select id="action"></select></label>
+<label>Orientación <select id="direction"></select></label>
+<button id="rotate" type="button" aria-pressed="false">Rotar vistas</button>
+</div>
+<div class="toolbar">
+<button id="play" type="button">Pausar</button><button id="prev" type="button" aria-label="Fotograma anterior" title="Fotograma anterior">◀</button><button id="next" type="button" aria-label="Fotograma siguiente" title="Fotograma siguiente">▶</button>
+<output id="frame"></output>
+<label>Velocidad <input id="speed" type="range" min=".25" max="3" step=".25" value="1"></label>
+<label>Escala <select id="zoom"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label>
+<label>Fondo <select id="background"><option value="#292638">Oscuro</option><option value="#d6d2c5">Claro</option><option value="#56706f">Terreno</option></select></label>
+<label><input type="checkbox" id="anchor"> Pivote</label><label><input type="checkbox" id="overlay"> Superponer</label>
+</div>
+<div class="toolbar"><label>Luego reproducir <select id="transition"><option value="">Sin transición</option></select></label><button id="run" type="button">Probar secuencia</button></div>
+<div class="workspace"><div id="panels"><canvas id="left" width="256" height="256" aria-label="Candidato"></canvas><canvas id="right" width="256" height="256" aria-label="Comparación" hidden></canvas></div>
+<div><section><h2>Validación y auditoría</h2><p id="scores"></p><div class="toolbar" id="evidence"></div><details><summary>Hallazgos y métricas</summary><pre id="metrics"></pre></details></section>
+<section><h2>Decisión humana</h2><p id="review-state"></p>
+<form id="review"><label>Nota de revisión <textarea id="notes" rows="2" required maxlength="1500"></textarea></label>
+<div class="toolbar"><button value="approve">Aprobar</button><button value="reject">Rechazar</button><button value="correct">Pedir corrección de esta vista</button></div></form>
+<p id="status" role="status"></p></section>
+</div></div></main><script type="module" src="/viewer.js"></script>
+</html>

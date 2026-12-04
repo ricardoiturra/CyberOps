@@ -1,0 +1,22 @@
+{
+  "name": "cyberops-v2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "dev:workshop": "vite --mode audio",
+    "dev:audio": "vite --mode audio",
+    "assets:audio": "node scripts/generate-audio.mjs",
+    "assets:sprite": "node scripts/generate-sprite.mjs",
+    "assets:sfx": "node scripts/generate-effects.mjs",
+    "sprites:qa": "cd sprite-generator && python3 simulation-room/server.py --port 4181"
+  },
+  "dependencies": {
+    "gifenc": "1.0.3",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.0"
+  }
+}

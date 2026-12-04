@@ -1,0 +1,11 @@
+candidate,revision,state,critical,major,validation_seconds
+constructor-a,r0,CORRECTION_PENDING,1,0,0.587
+constructor-a,r1,CORRECTION_PENDING,0,0,0.567
+constructor-a,r2,CORRECTION_PENDING,0,0,0.571
+constructor-a,r3,QUARANTINED,0,0,0.566
+constructor-b,r0,CORRECTION_PENDING,2,0,0.567
+constructor-b,r1,CORRECTION_PENDING,1,0,0.574
+constructor-b,r2,CORRECTION_PENDING,0,0,0.569
+constructor-b,r3,QUARANTINED,0,0,0.567
+constructor-c,r0,CORRECTION_PENDING,0,0,0.566
+constructor-c,r1,HUMAN_REVIEW_PENDING,0,0,0.577

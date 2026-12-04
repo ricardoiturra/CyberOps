@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#11100e"><title>CyberOps</title>
+  <link rel="icon" type="image/png" sizes="42x42" href="/src/assets/rick-portrait.png">
+  <script type="module" src="/src/portal.js"></script>
+</head>
+<body>
+<main id="portal" aria-labelledby="game-menu-title">
+  <div class="menu-cover">
+    <div class="menu-art">
+      <img src="/src/assets/cyberops-cover.jpg" width="1152" height="768" fetchpriority="high"
+        alt="Rick dispara a un bug frente a la torre E Corp">
+    </div>
+  </div>
+  <div class="menu-content">
+    <h1 id="game-menu-title"><img class="menu-logo" src="/src/assets/cyberops-logo.png" width="820" height="273" alt="CyberOps"></h1>
+    <p>Despliega tu red, protege la torre E Corp y recupera tecnología enemiga en una campaña de estrategia en tiempo real.</p>
+    <nav class="menu-actions" aria-label="Menú principal">
+      <button id="play" type="button">Jugar campaña</button>
+      <button id="play-tester" type="button">Modo desarrollador</button>
+      <button class="open-audio" type="button">Sonido</button>
+      <button id="reset-campaign" type="button" hidden>Resetear etapas</button>
+    </nav>
+    <p id="saved-stage" role="status" hidden></p>
+  </div>
+</main>
+<dialog id="audio-dialog" class="match-panel" aria-labelledby="audio-title">
+  <form method="dialog" id="audio-settings">
+    <h2 id="audio-title">Sonido</h2>
+    <label>Volumen general <input id="audio-master" type="range" min="0" max="100" value="65"></label>
+    <label>Música <input id="audio-music" type="range" min="0" max="100" value="50"></label>
+    <label>Efectos <input id="audio-effects" type="range" min="0" max="100" value="65"></label>
+    <label class="audio-mute"><input id="audio-muted" type="checkbox"> Silenciar todo</label>
+    <section id="audio-developer" aria-labelledby="audio-developer-title" hidden>
+      <h3 id="audio-developer-title">Generar música · ElevenLabs</h3>
+      <label>Pista <select id="audio-slot"></select></label>
+      <label>Descripción <textarea id="audio-prompt" rows="4" maxlength="800"></textarea></label>
+      <div class="audio-dev-actions">
+        <button type="button" id="audio-preview">Escuchar</button>
+        <button type="button" id="audio-generate" disabled>Generar</button>
+      </div>
+      <p id="audio-dev-status" role="status" aria-live="polite"></p>
+    </section>
+    <button id="audio-dialog-close" type="submit" autofocus>Cerrar</button>
+  </form>
+</dialog>
+<dialog id="rick-resume" class="match-panel" aria-labelledby="rick-resume-title">
+  <header class="rick-resume-header">
+    <h2 id="rick-resume-title">Currículum de Rick</h2>
+    <button id="rick-export-pdf" type="button">Exportar PDF</button>
+  </header>
+  <div id="rick-resume-content" role="region" aria-label="Contenido del currículum" tabindex="0">
+    <dl class="rick-resume-terms">
+      <div><dt>Pretensión de renta líquida</dt><dd>CLP $1.500.000</dd></div>
+      <div><dt>Modalidad preferida</dt><dd>Trabajo remoto</dd></div>
+    </dl>
+    <div id="rick-resume-document" class="rick-resume-document" hidden></div>
+    <div id="rick-resume-summary">
+      <div class="rick-resume-profile">
+        <img id="rick-resume-portrait" width="64" height="64" alt="">
+        <div><strong>Rick</strong><p>Operador de defensa del distrito</p></div>
+      </div>
+      <dl>
+        <dt>Experiencia</dt>
+        <dd>Defensa de la torre E Corp y respuesta a incursiones de bugs.</dd>
+        <dt>Especialidades</dt>
+        <dd>Patrulla, reparación de maquinaria y despliegue de robots.</dd>
+      </dl>
+    </div>
+    <p id="rick-resume-status" role="status" hidden></p>
+  </div>
+  <form id="rick-resume-form" class="tester-actions" method="dialog">
+    <button value="cancel" formnovalidate autofocus>Cancelar</button>
+    <button id="confirm-hire-rick" value="hire">Confirmar contratación</button>
+  </form>
+</dialog>
+<dialog id="reset-campaign-dialog" class="match-panel" aria-labelledby="reset-campaign-title" aria-describedby="reset-campaign-description">
+  <form id="reset-campaign-form" method="dialog">
+    <h2 id="reset-campaign-title">¿Resetear etapas?</h2>
+    <p id="reset-campaign-description">Se borrará el progreso guardado de la campaña. La próxima partida comenzará en la primera etapa.</p>
+    <p id="reset-campaign-error" role="alert" hidden></p>
+    <div class="tester-actions">
+      <button id="cancel-reset-campaign" type="button" autofocus>Cancelar</button>
+      <button id="confirm-reset-campaign" type="submit">Borrar progreso</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="developer-menu" class="match-panel" aria-labelledby="developer-title">
+  <h2 id="developer-title">Modo desarrollador</h2>
+  <p class="developer-experimental">Modo experimental</p>
+  <ul class="developer-providers" aria-label="Estado de las claves de API" aria-live="polite">
+    <li>DeepSeek <span data-provider-status="deepseek">Comprobando…</span></li>
+    <li>OpenRouter <span data-provider-status="openrouter">Comprobando…</span></li>
+    <li>ElevenLabs <span data-provider-status="elevenlabs">Comprobando…</span></li>
+  </ul>
+  <nav class="developer-actions" aria-label="Herramientas de desarrollo">
+    <button id="developer-sprite-simulator" type="button">Simulador de sprites</button>
+    <button id="developer-sprite-qa" type="button">Sala de QA de sprites</button>
+    <button id="developer-assets" type="button">Catálogo de assets</button>
+    <button id="developer-vault" type="button">Bóveda de claves</button>
+    <button id="developer-test" type="button">Probar una etapa</button>
+    <button data-workshop="image" type="button">Crear imagen</button>
+    <button data-workshop="cover" type="button">Crear GIF de portada</button>
+    <button data-workshop="sound" type="button">Crear sonidos</button>
+    <button data-workshop="level" type="button">Crear nivel</button>
+    <button data-workshop="enemy" type="button">Crear enemigo</button>
+    <button data-workshop="library" type="button">Niveles vibecodeados</button>
+  </nav>
+  <form method="dialog"><button>Cerrar</button></form>
+</dialog>
+<dialog id="sprite-qa-dialog" class="match-panel" aria-labelledby="sprite-qa-title">
+  <h2 id="sprite-qa-title">Sala de QA de sprites</h2>
+  <iframe id="sprite-qa-frame" title="Revisión de sprites de CyberOps"></iframe>
+  <form method="dialog"><button>Volver</button></form>
+</dialog>
+<dialog id="sprite-simulator" class="match-panel" aria-labelledby="sprite-simulator-title">
+  <h2 id="sprite-simulator-title">Simulador de sprites</h2>
+  <div class="sim-controls">
+    <div><label for="sim-unit">Unidad</label><select id="sim-unit"></select></div>
+    <div><label for="sim-action">Acción</label><select id="sim-action"></select></div>
+    <div><label for="sim-direction">Dirección</label><select id="sim-direction"></select></div>
+  </div>
+  <div class="sim-stage">
+    <canvas id="sim-canvas" width="640" height="320" tabindex="0" aria-label="Escenario isométrico. Usa las flechas para mover la unidad." aria-describedby="sim-instructions"></canvas>
+    <section id="sim-gallery" aria-labelledby="sim-gallery-title" hidden>
+      <header><h3 id="sim-gallery-title">Acciones y hojas originales</h3><button id="sim-gallery-close" type="button">Cerrar</button></header>
+      <div id="sim-gallery-list"></div>
+    </section>
+  </div>
+  <p id="sim-instructions">Clic izquierdo para seleccionar. Clic derecho o flechas para mover. Mantén presionada la rueda y arrastra para desplazar el mapa. En pantalla táctil, toca el suelo para mover la unidad seleccionada.</p>
+  <div class="workshop-actions">
+    <button id="sim-actions-show" type="button" aria-controls="sim-gallery" aria-expanded="false">Ver acciones de la unidad</button>
+    <button id="sim-exhibit" type="button">Ir al cuadro</button>
+    <button id="sim-replay" type="button">Reproducir acción</button>
+    <label class="sim-pivot"><input id="sim-show-pivot" type="checkbox" checked> Mostrar pivote</label>
+  </div>
+  <form method="dialog"><button>Volver</button></form>
+</dialog>
+<dialog id="asset-catalog" class="match-panel" aria-labelledby="asset-catalog-title">
+  <h2 id="asset-catalog-title">Catálogo de assets</h2>
+  <form id="asset-catalog-filters">
+    <label>Origen <select name="origin"><option value="">Todos</option><option value="original">Originales del juego</option><option value="custom">Custom</option></select></label>
+    <label>Estado <select name="usage"><option value="">Todos</option><option value="active">En uso</option><option value="inactive">En desuso</option></select></label>
+  </form>
+  <button id="asset-add" type="button">Añadir asset</button>
+  <form id="asset-editor" hidden>
+    <label>Nombre <input name="assetName" maxlength="100" required></label>
+    <label>Archivo <input name="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,audio/*"></label>
+    <label data-sequence-field>Secuencia de vista previa (opcional) <input name="sequence" type="file" accept="image/gif,image/webp"></label>
+    <label id="asset-clear-sequence" hidden><input name="clearSequence" type="checkbox"> Quitar secuencia anterior</label>
+    <button type="submit">Guardar asset</button>
+    <button id="asset-cancel" type="button">Cancelar edición</button>
+  </form>
+  <p id="asset-message" role="status"></p>
+  <p id="asset-catalog-count" role="status"></p>
+  <div id="asset-catalog-list"></div>
+  <form method="dialog"><button>Volver</button></form>
+</dialog>
+<dialog id="vault-dialog" class="match-panel" aria-labelledby="vault-title">
+  <h2 id="vault-title">Bóveda de claves</h2>
+  <form id="vault-form">
+    <label>Clave maestra<input name="password" type="password" minlength="8" maxlength="256" autocomplete="off" required></label>
+    <label>Clave de DeepSeek<input name="DEEPSEEK_API_KEY" type="password" maxlength="512" autocomplete="off"></label>
+    <label>Clave de OpenRouter<input name="OPENROUTER_API_KEY" type="password" maxlength="512" autocomplete="off"></label>
+    <label>Clave de ElevenLabs<input name="ELEVENLABS_API_KEY" type="password" maxlength="512" autocomplete="off"></label>
+    <label>ID de voz de ElevenLabs (opcional)<input name="ELEVENLABS_VOICE_ID" maxlength="512" autocomplete="off"></label>
+    <p>Deja vacíos los campos de proveedor que quieras conservar.</p>
+    <div class="workshop-actions">
+      <button type="submit" value="save">Guardar claves</button>
+      <button type="submit" value="unlock">Desbloquear</button>
+      <button id="vault-lock" type="button">Bloquear</button>
+      <button id="vault-back" type="button">Volver</button>
+    </div>
+  </form>
+  <p id="vault-status" role="status" aria-live="polite"></p>
+</dialog>
+<dialog id="workshop-dialog" class="match-panel" aria-labelledby="workshop-title">
+  <h2 id="workshop-title">Taller</h2>
+  <p id="workshop-skill"></p>
+  <p id="workshop-reference" hidden></p>
+  <form id="workshop-form">
+    <label id="workshop-provider-label" for="workshop-provider">Proveedor de DeepSeek Flash</label>
+    <select id="workshop-provider">
+      <option value="openrouter">OpenRouter · DeepSeek V4 Flash</option>
+      <option value="deepseek">DeepSeek · Flash</option>
+    </select>
+    <label for="workshop-prompt">Describe qué quieres crear</label>
+    <textarea id="workshop-prompt" required rows="4" maxlength="1600"></textarea>
+    <div class="workshop-actions">
+      <button id="workshop-mic" type="button" aria-pressed="false">Dictar con micrófono</button>
+      <button id="workshop-generate" type="submit">Generar</button>
+    </div>
+    <label class="workshop-voice"><input id="workshop-voice" type="checkbox" checked> Leer la respuesta con ElevenLabs</label>
+  </form>
+  <p id="workshop-status" role="status"></p>
+  <img id="workshop-cover" alt="Portada animada de CyberOps" hidden>
+  <audio id="workshop-sound" controls hidden></audio>
+  <a id="workshop-download" hidden>Descargar</a>
+  <button id="workshop-save-asset" type="button" hidden>Guardar en el catálogo</button>
+  <audio id="workshop-reply" controls hidden></audio>
+  <div id="workshop-library" hidden></div>
+  <div class="workshop-actions">
+    <button id="workshop-music" type="button" hidden>Generar música</button>
+    <button id="workshop-back" type="button">Volver</button>
+  </div>
+</dialog>
+<dialog id="tester-dialog" class="match-panel" aria-labelledby="tester-title">
+  <form id="tester-form" method="dialog">
+    <h2 id="tester-title">Probar una etapa</h2>
+    <label for="tester-stage">Etapa para probar</label>
+    <select id="tester-stage"></select>
+    <div class="tester-settings">
+      <label>Presupuesto por recurso<input name="budget" type="number" required></label>
+      <label>Puntos de investigación<input name="research" type="number" required></label>
+      <label>Vida de bugs (0 = normal)<input name="bugHp" type="number" required></label>
+      <label>Vida del casco mecha (0 = normal)<input name="mechaHp" type="number" required></label>
+      <label>Ricks<input name="hero" type="number" required></label>
+      <label>Arañas<input name="spider" type="number" required></label>
+      <label>Drones<input name="drone" type="number" required></label>
+      <label>Reparadores<input name="repairBot" type="number" required></label>
+      <label>Megaescorpiones<input name="scorpion" type="number" required></label>
+      <label>Routers<input name="router" type="number" required></label>
+      <label>Switches<input name="relay" type="number" required></label>
+    </div>
+    <p class="tester-note">La prueba usa sus propios recursos y unidades. Tu campaña guardada se conserva.</p>
+    <div class="tester-actions">
+      <button id="cancel-tester" type="button">Volver</button>
+      <button type="submit">Probar etapa</button>
+    </div>
+  </form>
+</dialog>
+<main id="game" aria-label="Mapa del valle"></main>
+<aside id="bug-alert" role="alert" hidden>
+  <div class="bug-alert-art" aria-hidden="true"><span></span><span></span></div>
+  <div><strong>¡Bugs dentro del perímetro!</strong><p>El cinturón de fuego ha sido traspasado. Defiende las instalaciones críticas.</p></div>
+</aside>
+<aside id="security-briefing" aria-label="Informe del oficial de seguridad" hidden>
+  <img src="/src/assets/security-officer.png" width="48" height="48" alt="">
+  <div role="status">
+    <strong id="security-briefing-title"></strong>
+    <p id="security-briefing-greeting" hidden></p>
+    <p id="security-briefing-objective"></p>
+  </div>
+  <button id="security-briefing-dismiss" type="button" aria-label="Cerrar informe de seguridad">×</button>
+</aside>
+<header class="top glass">
+  <div class="brand"><h1><img class="hud-logo" src="/src/assets/cyberops-logo.png" width="820" height="273" alt="CyberOps"></h1></div>
+  <div class="stock" aria-label="Recursos">
+    <button class="resource-counter" type="button" aria-labelledby="resource-energy energy" aria-expanded="false"><span class="resource-icon resource-energy" aria-hidden="true"></span><b id="energy">7500</b><span class="resource-tooltip" id="resource-energy" role="tooltip">Energía</span></button>
+    <button class="resource-counter" type="button" aria-labelledby="resource-chips chips" aria-expanded="false"><span class="resource-icon resource-chips" aria-hidden="true"></span><b id="chips">7500</b><span class="resource-tooltip" id="resource-chips" role="tooltip">Chips</span></button>
+    <button class="resource-counter" type="button" aria-labelledby="resource-alloy alloy" aria-expanded="false"><span class="resource-icon resource-alloy" aria-hidden="true"></span><b id="alloy">7500</b><span class="resource-tooltip" id="resource-alloy" role="tooltip">Aleación</span></button>
+    <button class="resource-counter" type="button" aria-labelledby="resource-parts parts" aria-expanded="false"><span class="resource-icon resource-parts" aria-hidden="true"></span><b id="parts">7500</b><span class="resource-tooltip" id="resource-parts" role="tooltip">Piezas</span></button>
+    <button class="resource-counter" type="button" aria-labelledby="resource-rareEarth rareEarth" aria-expanded="false"><span class="resource-icon resource-rare" aria-hidden="true"></span><b id="rareEarth">7500</b><span class="resource-tooltip" id="resource-rareEarth" role="tooltip">Tierras raras</span></button>
+    <button class="resource-counter" type="button" aria-labelledby="resource-uranium uranium" aria-expanded="false"><span class="resource-icon resource-uranium" aria-hidden="true"></span><b id="uranium">7500</b><span class="resource-tooltip" id="resource-uranium" role="tooltip">Mineral nuclear</span></button>
+    <button class="resource-counter" type="button" aria-labelledby="resource-batteries batteries" aria-expanded="false"><span class="resource-icon resource-battery" aria-hidden="true"></span><b id="batteries">7500</b><span class="resource-tooltip" id="resource-batteries" role="tooltip">Baterías</span></button>
+  </div>
+  <div class="tools"><button id="pause" type="button">Pausar</button><button id="open-lab" type="button" aria-label="Tecnología"><span class="tech-label">Tecnología · </span><span class="action-icon icon-research" aria-hidden="true"></span><span id="fragments">0</span></button>
+    <div id="field-tools"><button class="open-audio" type="button">Sonido</button><button id="tester-wave" type="button" hidden>Llamar oleada</button><button id="portal-return" type="button">Menú</button><button id="console" type="button">Consola</button><button id="gaia" type="button" aria-pressed="false">Gaia</button></div>
+
+  </div>
+</header>
+<div id="field-chats">
+<aside id="security-chat" class="field-chat" aria-label="Aviso de seguridad" hidden>
+  <img src="/src/assets/security-officer.png" width="46" height="46" alt="">
+  <div>
+    <strong>Oficial de seguridad</strong>
+    <p role="status">La torre E sigue dañada y nadie ha empezado a repararla.</p>
+    <button id="send-ricks-to-repair" type="button">Enviar a todos los Ricks</button>
+  </div>
+</aside>
+<aside id="tutorial-chat" class="field-chat" aria-label="Tutorial del investigador" hidden>
+  <img src="/src/assets/cyborg-scientist.png" width="46" height="46" alt="">
+  <div>
+    <strong>Investigador · <span id="tutorial-progress"></span></strong>
+    <p id="tutorial-message" role="status"></p>
+    <button id="tutorial-action" type="button" hidden></button>
+  </div>
+</aside>
+<aside id="rick-chat" class="field-chat" aria-label="Mensaje de Rick" hidden>
+  <img src="/src/assets/rick-portrait.png" width="46" height="46" alt="">
+  <div>
+    <strong>Rick</strong>
+    <p id="rick-chat-message" role="status"></p>
+  </div>
+  <button id="rick-chat-dismiss" type="button" aria-label="Cerrar mensaje de Rick">×</button>
+</aside>
+<aside id="science-chat" class="field-chat" aria-label="Mensajes del laboratorio" hidden>
+  <img src="/src/assets/cyborg-scientist.png" width="46" height="46" alt="">
+  <div>
+    <strong>Científico cíborg</strong>
+    <p id="science-chat-message" role="status"></p>
+    <button id="science-chat-open" type="button">Investigar</button>
+  </div>
+  <button id="science-chat-dismiss" type="button" aria-label="Cerrar mensaje del laboratorio">×</button>
+</aside>
+</div>
+<nav id="unit-shortcuts" aria-label="Accesos rápidos de tropas">
+  <button id="hero" type="button" aria-label="Seleccionar a los Ricks en el mapa" data-tooltip="Selecciona a los Ricks en el mapa" data-command-detail="Doble clic para centrar la cámara."><span class="action-icon icon-rick" aria-hidden="true"></span></button>
+  <button type="button" data-unit="scorpion" aria-label="Seleccionar todos los escorpiones" data-tooltip="Llama a todos los megaescorpiones" disabled><span class="action-icon icon-scorpion" aria-hidden="true"></span></button>
+  <button type="button" data-unit="drone" aria-label="Seleccionar todos los drones" data-tooltip="Selecciona a los drones en el mapa" disabled><span class="action-icon icon-drone" aria-hidden="true"></span></button>
+  <button type="button" data-unit="spider" aria-label="Seleccionar todas las arañas" data-tooltip="Llama a todas las arañas" disabled><span class="action-icon icon-spider" aria-hidden="true"></span></button>
+  <button type="button" data-unit="relay" aria-label="Seleccionar switches disponibles" data-tooltip="Llama a todos los switches no guarecidos ahora mismo" disabled><span class="action-icon icon-switch" aria-hidden="true"></span></button>
+  <button type="button" data-unit="router" aria-label="Seleccionar todos los routers disponibles" data-tooltip="Llama a todos los routers no guarecidos ahora mismo" disabled><span class="action-icon icon-router" aria-hidden="true"></span></button>
+  <button type="button" data-unit="repairBot" aria-label="Seleccionar todos los reparadores libres" data-tooltip="Llama a todos los reparadores que no están trabajando ahora mismo" disabled><span class="action-icon icon-repair-bot" aria-hidden="true"></span></button>
+</nav>
+<aside id="building-card" aria-labelledby="building-name" hidden>
+  <div role="status">
+    <strong id="building-name"></strong>
+    <p id="building-function"></p>
+  </div>
+  <div class="building-health-row">
+    <meter id="building-health" min="0" aria-label="Vida del edificio"></meter>
+    <span id="building-health-value"></span>
+  </div>
+</aside>
+<aside id="editor" class="glass" hidden>
+  <h2>Gaia</h2><label for="object">Objeto</label>
+  <select id="object"><option value="chips">Depósito de chips</option><option value="alloy">Pila de aleación</option><option value="energy">Celda de energía</option><option value="salvage">Restos hostiles</option><option value="rareEarth">Tierras raras</option><option value="uranium">Mineral nuclear</option></select>
+  <div id="preview" aria-label="Vista previa del objeto"></div>
+  <p class="desktop-control">Clic para colocar · Clic derecho para quitar</p>
+  <button class="touch-control" id="gaia-remove" type="button" aria-pressed="false">Quitar</button>
+</aside>
+<section class="bottom" aria-label="Interfaz de campo">
+  <div class="field-readout">
+    <div id="objective" aria-label="Progreso de misión">
+      <span title="Tropas que ocupan cupo y pedidos en cola">Tropas <b id="goal-troops"></b></span>
+      <span title="Fase de la misión">Fase <b id="goal-phase"></b></span>
+      <span title="Restos enemigos procesados" hidden>Restos <b id="goal-wrecks"></b></span>
+      <span title="Oleadas de monitoreo">Oleadas <b id="goal-waves"></b></span>
+      <span title="Defensores de la torre">Torre <b id="goal-tower"></b></span>
+      <span title="Edificios conectados a la red">Red <b id="goal-sites"></b></span>
+      <span title="Tiempo para restaurar el monitoreo" hidden>Tiempo <b id="goal-restoration-time"></b></span>
+      <span title="Switches enrutados"><span class="action-icon icon-switch" aria-hidden="true"></span><b id="goal-switches"></b></span>
+      <span title="Routers conectados a la antena"><span class="action-icon icon-router" aria-hidden="true"></span><b id="goal-routers"></b></span>
+    </div>
+    <p id="status" role="status">Repara la torre de telecomunicaciones.</p>
+    <p id="network-loss" role="status" hidden></p>
+    <p id="network-guide" role="status" hidden></p>
+    <p id="mecha-status" role="status" hidden></p>
+    <details id="field-details" hidden>
+      <summary>Estado de campo</summary>
+      <small id="unit-task" hidden></small>
+      <p id="telemetry" hidden></p>
+      <p id="armament-guide" hidden></p>
+    </details>
+  </div>
+  <div class="orders-panel">
+  <details id="command-dock" open>
+    <summary>Acciones</summary>
+    <div class="command-layout">
+      <nav id="command-categories" role="tablist" aria-orientation="vertical" aria-label="Categorías de acciones">
+      <button id="category-tactics" type="button" role="tab" data-category="tactics" aria-controls="command-tactics" aria-selected="false" tabindex="-1" hidden>Táctica</button>
+      <button id="category-patrol" type="button" role="tab" data-category="patrol" aria-controls="command-patrol" aria-selected="false" tabindex="-1" hidden>Patrullaje</button>
+      <button id="category-gather" type="button" role="tab" data-category="gather" aria-controls="command-gather" aria-selected="false" tabindex="-1" hidden>Recolección</button>
+      <button id="category-recruit" type="button" role="tab" data-category="recruit" aria-controls="command-recruit" aria-selected="false" tabindex="-1" hidden>Reclutar</button>
+      <button id="category-build" type="button" role="tab" data-category="build" aria-controls="command-build" aria-selected="false" tabindex="-1" hidden>Construcción</button>
+      </nav>
+      <div class="command-actions">
+      <div id="command-tactics" class="command-grid" role="tabpanel" aria-labelledby="category-tactics" hidden>
+    <div id="unit-orders" aria-label="Órdenes de la unidad" hidden>
+      <button id="open-site-lab" class="action-button" type="button" aria-label="Investigar en el laboratorio" hidden><span class="action-icon icon-research" aria-hidden="true"></span></button>
+      <button id="fuse-tower" class="action-button" type="button" aria-label="Integrar unidades en torre E" hidden><span class="action-icon icon-tower" aria-hidden="true"></span></button>
+      <button id="release-router" class="action-button" type="button" aria-label="Sacar router protegido" hidden><span class="action-icon icon-router" aria-hidden="true"></span></button>
+      <button id="release-drone" class="action-button" type="button" aria-label="Desplegar dron de reserva" hidden><span class="action-icon icon-drone" aria-hidden="true"></span></button>
+      <button id="release-relay" class="action-button" type="button" aria-label="Sacar switch protegido" hidden><span class="action-icon icon-switch" aria-hidden="true"></span></button>
+      <button id="fuse-drones" class="action-button" type="button" aria-label="Fusionar 3 drones" hidden><span class="action-icon icon-switch" aria-hidden="true"></span></button>
+      <button id="fuse-router" class="action-button" type="button" aria-label="Fusionar 2 switches en router" hidden><span class="action-icon icon-router" aria-hidden="true"></span></button>
+      <button id="fuse-repair" class="action-button" type="button" aria-label="Fusionar 3 arañas en reparadora" hidden><span class="action-icon icon-repair-bot" aria-hidden="true"></span></button>
+      <button id="fuse-scorpion" class="action-button" type="button" aria-label="Fusionar 5 arañas en megaescorpión" hidden><span class="action-icon icon-scorpion" aria-hidden="true"></span></button>
+    </div>
+    <section id="rick-card" aria-label="Detalles de Rick" hidden>
+      <img id="rick-portrait" alt="Retrato de Rick" width="56" height="56">
+      <div class="rick-stats"><strong>Rick</strong><span id="rick-hp"></span><meter id="rick-health" aria-label="Vida de Rick" min="0"></meter></div>
+      <div class="rick-actions" aria-label="Acciones de Rick">
+        <button id="rick-emp" class="action-button" type="button" aria-label="Disparar EMP de Rick" hidden><span class="action-icon icon-emp" aria-hidden="true"></span></button>
+        <button id="rick-repair" class="action-button" type="button" aria-label="Reparar torre"><span class="action-icon icon-repair" aria-hidden="true"></span></button>
+        <button id="rick-heal" class="action-button" type="button" aria-label="Usar botella de salud"><span class="action-icon icon-health-bottle" aria-hidden="true"></span></button>
+      </div>
+    </section>
+      </div>
+      <div id="command-patrol" class="command-grid" role="tabpanel" aria-labelledby="category-patrol" hidden>
+        <div id="patrol-orders" hidden>
+      <button id="air-patrol" class="action-button" type="button" aria-label="Patrullar perímetro" aria-pressed="false" hidden><span class="action-icon icon-perimeter" aria-hidden="true"></span></button>
+      <button id="monitor-hall" class="action-button" type="button" aria-label="Proteger posición o edificio" aria-pressed="false" hidden><span class="action-icon icon-tower-defense" aria-hidden="true"></span></button>
+      <button id="air-garrison" class="action-button" type="button" aria-label="Guarecer" aria-pressed="false" hidden><span class="action-icon icon-garrison" aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <div id="command-gather" class="command-grid" role="tabpanel" aria-labelledby="category-gather" hidden>
+    <div id="gather-commands" class="gather-actions" aria-label="Recolección" hidden>
+      <button id="recover-ship" class="action-button" type="button" aria-label="Recuperar carga de la nave" hidden><span class="action-icon icon-wreck-recovery" aria-hidden="true"></span></button>
+    </div>
+      </div>
+      <div id="command-recruit" class="command-grid" role="tabpanel" aria-labelledby="category-recruit" hidden>
+    <div id="recruit-orders" aria-label="Reclutar" hidden>
+        <button id="hire-rick" type="button" aria-haspopup="dialog" aria-controls="rick-resume">Contratar otro Rick</button>
+      <button id="launch-drone" class="action-button" type="button" aria-label="Soltar dron" hidden><span class="action-icon icon-drone" aria-hidden="true"></span></button>
+      <button id="rick-drone" class="action-button" type="button" aria-label="Pedir dron"><span class="action-icon icon-drone" aria-hidden="true"></span></button>
+      <button id="rick-spiders" class="action-button" type="button" aria-label="Invocar araña"><span class="action-icon icon-spider" aria-hidden="true"></span></button>
+    </div>
+      </div>
+      <div id="command-build" class="command-grid" role="tabpanel" aria-labelledby="category-build" hidden>
+    <div class="actions" aria-label="Órdenes de campo" hidden>
+    <button id="tower" class="action-button" type="button" aria-label="Construir torreta" hidden><span class="action-icon icon-tower" aria-hidden="true"></span></button>
+    <button id="machineGun" class="action-button" type="button" aria-label="Construir torreta metralleta" hidden><span class="action-icon icon-machine-gun" aria-hidden="true"></span></button>
+    <button id="antiAir" class="action-button" type="button" aria-label="Construir torreta antiaérea" hidden><span class="action-icon icon-anti-air" aria-hidden="true"></span></button>
+    <button id="workshop" class="action-button" type="button" aria-label="Construir taller" hidden><span class="action-icon icon-workshop" aria-hidden="true"></span></button>
+    </div>
+      </div>
+    <button id="inspect-orders" type="button" aria-label="Consultar órdenes sin ejecutarlas" aria-pressed="false">ⓘ</button>
+      </div>
+    </div>
+  </details>
+    <details class="control-help"><summary aria-label="Ayuda de controles" title="Ayuda de controles">?</summary><div id="help">
+      <p>Clic o arrastra para seleccionar. Doble clic reúne arañas o drones visibles del mismo tipo. Mayús + clic añade unidades. Alt + clic prioriza un recurso tapado. El clic izquierdo selecciona. El clic derecho ordena mover, atacar o interactuar. Asocia drones a un switch o guarece un switch en una instalación crítica. El router se guarece en la torre E. Mayús + clic derecho asocia drones al switch alojado en una instalación.</p>
+      <p>WASD o arrastrar con la rueda presionada mueve la cámara. Q y E o Mayús + rueda giran. R restaura la vista. Enter abre la consola. Suprimir desmantela los robots seleccionados.</p>
+      <p>Escaques críticos: verde monitoreado, amarillo dañado, naranja bajo 50 % y rojo bajo 25 %.</p>
+      <p>Gira la rueda sobre un icono de despliegue para ajustar su cantidad. Pulsa el contador para mostrar − y +. Selecciona una araña y pulsa la torreta para ver dónde se puede construir.</p>
+      <div class="camera-controls"><button id="camera-left" class="action-button" type="button"><span class="action-icon icon-rotate" aria-hidden="true"></span>Girar izquierda</button><button id="camera-right" class="action-button" type="button"><span class="action-icon icon-rotate" aria-hidden="true"></span>Girar derecha</button></div>
+    </div></details>
+  </div>
+  <div id="command-tooltip" role="tooltip" hidden><strong></strong><span></span></div>
+  <div class="touch-control touch-tools" aria-label="Controles táctiles">
+    <button type="button" data-mode="select" aria-pressed="true">Selección</button>
+    <button type="button" data-mode="order" aria-pressed="false">Orden</button>
+    <button type="button" data-mode="pan" aria-pressed="false">Cámara</button>
+    <button type="button" id="zoom-out" aria-label="Alejar">−</button>
+    <button type="button" id="zoom-in" aria-label="Acercar">+</button>
+  </div>
+</section>
+<dialog id="mission-difficulty-dialog" class="match-panel" aria-labelledby="stage-number difficulty-title" aria-describedby="stage-objective">
+  <div class="result-art stage-art" aria-hidden="true">
+    <span class="stage-art-primary"></span>
+    <span class="stage-art-secondary"></span>
+    <div class="stage-network">
+      <svg class="stage-network-links" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+        <path d="M50 15 H61 L67 32 M67 32 V42 H39 L33 59 M67 42 H73 L77 59 M33 59 H24 L15 47 M33 59 L21 79 M77 59 L89 47 M77 59 L90 79"/>
+      </svg>
+      <span class="stage-network-node stage-router" style="--x: 67%; --y: 32%"></span>
+      <span class="stage-network-node stage-switch" style="--x: 33%; --y: 59%"></span>
+      <span class="stage-network-node stage-switch" style="--x: 77%; --y: 59%"></span>
+      <span class="stage-network-node stage-drone" style="--x: 15%; --y: 47%"></span>
+      <span class="stage-network-node stage-drone" style="--x: 21%; --y: 79%"></span>
+      <span class="stage-network-node stage-drone" style="--x: 89%; --y: 47%"></span>
+      <span class="stage-network-node stage-drone" style="--x: 90%; --y: 79%"></span>
+    </div>
+  </div>
+  <p id="stage-number" class="stage-kicker"></p>
+  <h2 id="difficulty-title"></h2>
+  <p id="stage-objective"></p>
+  <form id="mission-difficulty-form" method="dialog">
+    <button id="start-stage" type="submit">Empezar etapa</button>
+  </form>
+</dialog>
+<dialog id="lab" class="glass" aria-labelledby="lab-title">
+  <header><h2 id="lab-title">Árbol de tecnologías</h2><button id="close-lab" type="button" aria-label="Cerrar">×</button></header>
+  <p>Procesa restos enemigos para recuperar tecnología. Cada 30 chips entregados aportan otro punto de investigación.</p>
+  <p id="research-progress"></p>
+  <ul class="lab-build-guide" aria-label="Sugerencias para construir y mejorar defensas">
+    <li><strong>Construir torretas.</strong> Desde Monitoreo, investiga Torreta automática por 2 puntos. Selecciona una araña, pulsa Construir torreta y confirma un escaque libre.</li>
+    <li><strong>Ampliar la torre E.</strong> Repara la torre con Rick. Cuando esté al 100 %, investiga Emisor láser en Defensa orbital. Las siguientes mejoras se investigan en el mismo panel.</li>
+    <li id="missile-lab-guide"></li>
+  </ul>
+  <div class="tech-tree" aria-label="Diagrama de tecnologías">
+    <section class="tech-branch" aria-labelledby="tech-orbital">
+      <h3 id="tech-orbital" class="tech-source">Torre E al 100 % de vida</h3>
+      <div id="orbital-research" class="tech-chain"></div>
+    </section>
+    <section class="tech-branch" aria-labelledby="tech-armament">
+      <h3 id="tech-armament" class="tech-source">Armamento · 10 oleadas completadas</h3>
+      <div class="tech-grid tech-fork">
+        <div id="machineGun-research"></div><div id="antiAir-research"></div><div id="missile-research"></div><div id="kamikaze-research"></div>
+      </div>
+    </section>
+    <section class="tech-branch" aria-labelledby="tech-support">
+      <h3 id="tech-support" class="tech-source">Defensas de campo</h3>
+      <div class="tech-grid tech-fork">
+        <div id="turret-research"></div><div id="support-0"></div><div id="support-1"></div><div id="support-2"></div>
+      </div>
+    </section>
+    <section class="tech-branch" aria-labelledby="tech-emp">
+      <h3 id="tech-emp" class="tech-source">Núcleo del mecha rojo entregado</h3>
+      <div id="emp-research" class="tech-single"></div>
+    </section>
+    <section class="tech-branch" aria-labelledby="tech-combat">
+      <h3 id="tech-combat" class="tech-source">Mejoras de combate</h3>
+      <div id="combat-research" class="tech-grid tech-fork">
+        <section id="combat-drone" aria-label="Drones"></section>
+        <section id="combat-scorpion" aria-label="Megaescorpiones"></section>
+        <section id="combat-hero" aria-label="Rick"></section>
+      </div>
+    </section>
+  </div>
+</dialog>
+<dialog id="terminal" class="glass" aria-labelledby="terminal-title">
+  <header><h2 id="terminal-title">Consola de la Matrix</h2><button id="close-console" type="button" aria-label="Cerrar consola">×</button></header>
+  <pre id="terminal-log" role="log"></pre>
+  <form id="terminal-form"><label for="terminal-input">Comando</label><input id="terminal-input" type="text" spellcheck="false" autocomplete="off" placeholder="ayuda" required><button type="submit">Ejecutar</button></form>
+</dialog>
+<dialog id="match-result" class="match-panel" aria-labelledby="match-result-title" aria-describedby="match-result-message">
+  <div class="result-art" aria-hidden="true">
+    <img id="match-result-sprite" alt="">
+    <div class="victory-fireworks"><span></span><span></span><span></span></div>
+    <img id="victory-rick" alt="">
+  </div>
+  <h2 id="match-result-title"></h2>
+  <p id="match-result-message"></p>
+  <div id="victory-actions" class="result-actions" hidden>
+    <button id="victory-menu" type="button">Volver al menú</button>
+  </div>
+  <div id="defeat-actions" class="result-actions" hidden>
+    <button id="restart-mission" type="button">Reiniciar misión</button>
+    <button id="leave-mission" type="button">Volver al menú</button>
+  </div>
+</dialog>
+</body></html>

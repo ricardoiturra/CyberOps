@@ -1,0 +1,140 @@
+{
+  "A": {
+    "clean": {
+      "rejected": false,
+      "seconds": 0.7985454545454546
+    },
+    "legitimate_hit": {
+      "rejected": true,
+      "seconds": 0.7985454545454546
+    },
+    "shift": {
+      "rejected": true,
+      "seconds": 0.7985454545454546
+    },
+    "missing": {
+      "rejected": false,
+      "seconds": 0.7985454545454546
+    },
+    "scale": {
+      "rejected": true,
+      "seconds": 0.7985454545454546
+    },
+    "alpha": {
+      "rejected": false,
+      "seconds": 0.7985454545454546
+    },
+    "orientation": {
+      "rejected": false,
+      "seconds": 0.7985454545454546
+    },
+    "anatomy": {
+      "rejected": true,
+      "seconds": 0.7985454545454546
+    },
+    "color": {
+      "rejected": false,
+      "seconds": 0.7985454545454546
+    },
+    "bad_cycle": {
+      "rejected": false,
+      "seconds": 0.7985454545454546
+    },
+    "jump": {
+      "rejected": false,
+      "seconds": 0.7985454545454546
+    }
+  },
+  "B": {
+    "clean": {
+      "rejected": false,
+      "seconds": 15
+    },
+    "legitimate_hit": {
+      "rejected": false,
+      "seconds": 18
+    },
+    "shift": {
+      "rejected": true,
+      "seconds": 10
+    },
+    "missing": {
+      "rejected": true,
+      "seconds": 9
+    },
+    "scale": {
+      "rejected": true,
+      "seconds": 12
+    },
+    "alpha": {
+      "rejected": true,
+      "seconds": 14
+    },
+    "orientation": {
+      "rejected": true,
+      "seconds": 6
+    },
+    "anatomy": {
+      "rejected": true,
+      "seconds": 6
+    },
+    "color": {
+      "rejected": true,
+      "seconds": 7
+    },
+    "bad_cycle": {
+      "rejected": true,
+      "seconds": 9
+    },
+    "jump": {
+      "rejected": true,
+      "seconds": 7
+    }
+  },
+  "D": {
+    "clean": {
+      "rejected": false,
+      "seconds": 9
+    },
+    "legitimate_hit": {
+      "rejected": false,
+      "seconds": 10
+    },
+    "shift": {
+      "rejected": true,
+      "seconds": 6
+    },
+    "missing": {
+      "rejected": true,
+      "seconds": 5
+    },
+    "scale": {
+      "rejected": true,
+      "seconds": 7
+    },
+    "alpha": {
+      "rejected": true,
+      "seconds": 6
+    },
+    "orientation": {
+      "rejected": true,
+      "seconds": 7
+    },
+    "anatomy": {
+      "rejected": true,
+      "seconds": 7
+    },
+    "color": {
+      "rejected": true,
+      "seconds": 10
+    },
+    "bad_cycle": {
+      "rejected": true,
+      "seconds": 6
+    },
+    "jump": {
+      "rejected": true,
+      "seconds": 6
+    }
+  }
+}

@@ -1,0 +1,1 @@
+Create a short isolated sound effect for CyberOps, a futuristic pixel-art RTS. For interface feedback, use crisp electronic command-console tones. For combat, preserve a clear transient and short tail so repeated sounds stay distinct in a crowded mix. Render one event without music or speech. Event:

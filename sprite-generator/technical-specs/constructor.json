@@ -1,0 +1,63 @@
+{
+  "id": "insecto_constructor",
+  "class": "constructor",
+  "cell": [
+    128,
+    128
+  ],
+  "pivot": [
+    64,
+    102
+  ],
+  "directions": [
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE",
+    "E",
+    "SE"
+  ],
+  "anatomy": "Insecto mecanico de seis patas, abdomen blindado y brazo de soldadura asimetrico.",
+  "camera": "Isometrica 2:1; escala fija; anclaje de suelo estable.",
+  "shading": "Luz superior izquierda y contornos oscuros; alfa binario.",
+  "motion": "Movimiento ciclico en idle y move; impactos y destruccion pueden cambiar area rapidamente.",
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "build_start",
+      "min_iou": 0.7,
+      "max_shift": 6,
+      "severity": "observation"
+    },
+    {
+      "from": "build_start",
+      "to": "build",
+      "min_iou": 0.7,
+      "max_shift": 6,
+      "severity": "observation"
+    },
+    {
+      "from": "build",
+      "to": "build_end",
+      "min_iou": 0.7,
+      "max_shift": 6,
+      "severity": "observation"
+    },
+    {
+      "from": "build",
+      "to": "interrupt",
+      "min_iou": 0.7,
+      "max_shift": 6,
+      "severity": "observation"
+    },
+    {
+      "from": "build_end",
+      "to": "idle",
+      "min_iou": 0.7,
+      "max_shift": 6,
+      "severity": "observation"
+    }
+  ]
+}
